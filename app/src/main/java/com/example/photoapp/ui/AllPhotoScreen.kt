@@ -34,7 +34,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
-import com.example.photoapp.model.Photo
+import com.example.photoapp.model.photo.Photo
 import com.example.photoapp.vm.PhotoViewModel
 import java.io.File
 

@@ -58,7 +58,7 @@ fun MainScreen() {
     val currentDestination = navBackStackEntry?.destination
 
     val app = LocalContext.current.applicationContext as PhotoApp
-    val repository = app.repository
+    val repository = app.photoRepository
 
     Scaffold(
         bottomBar = {
@@ -96,9 +96,3 @@ fun MainScreen() {
         }
     }
 }
-
-//@Preview(showBackground = true, showSystemUi = true)
-//@Composable
-//fun HelloPreview() {
-//    PhotoappTheme {MainScreen()}
-//}

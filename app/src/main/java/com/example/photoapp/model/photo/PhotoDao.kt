@@ -1,4 +1,4 @@
-package com.example.photoapp.model
+package com.example.photoapp.model.photo
 
 import androidx.room3.Dao
 import androidx.room3.Delete
@@ -9,11 +9,11 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface PhotoDao {
     @Query("SELECT * FROM photos ORDER BY addedAt DESC")
-    fun getAllPhotos(): Flow<List<Photo>>
+    fun getAll(): Flow<List<Photo>>
 
     @Insert
     suspend fun insert(photo: Photo)
 
     @Delete
-    suspend fun delete(photo: Photo): Int
+    suspend fun delete(photo: Photo)
 }
