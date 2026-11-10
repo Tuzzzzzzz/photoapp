@@ -5,6 +5,8 @@ import kotlinx.coroutines.flow.Flow
 class AlbumRepository(private val dao: AlbumDao) {
     fun getAllAlbums(): Flow<List<Album>> = dao.getAll()
 
+    fun observeById(id: Long): Flow<Album?> = dao.observeById(id)
+
     suspend fun deleteAlbum(album: Album) {
         dao.delete(album)
     }

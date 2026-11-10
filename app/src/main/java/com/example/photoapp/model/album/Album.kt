@@ -8,6 +8,6 @@ data class Album(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
     val description: String,
-    val addedAl: Long = System.currentTimeMillis(),
+    val addedAt: Long = System.currentTimeMillis(),
     val mainPhotoId: Long,
 )

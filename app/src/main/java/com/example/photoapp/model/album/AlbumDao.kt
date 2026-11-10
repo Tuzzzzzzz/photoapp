@@ -12,6 +12,9 @@ interface AlbumDao {
     @Query("SELECT * FROM albums ORDER BY addedAt DESC")
     fun getAll(): Flow<List<Album>>
 
+    @Query("SELECT * FROM albums WHERE id = :id")
+    fun observeById(id: Long): Flow<Album?>
+
     @Insert
     suspend fun insert(album: Album)
 

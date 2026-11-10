@@ -41,6 +41,7 @@ dependencies {
     ksp("androidx.room3:room3-compiler:3.0.3")
     implementation("io.coil-kt.coil3:coil-compose:3.6.3")
     implementation("androidx.compose.material:material-icons-core")
+    implementation("androidx.compose.material:material-icons-extended")
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)

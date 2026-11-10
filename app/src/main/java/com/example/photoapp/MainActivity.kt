@@ -11,12 +11,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -28,9 +24,17 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.navArgument
+import com.example.photoapp.ui.AlbumDetailScreen
+import com.example.photoapp.ui.AlbumsScreen
 import com.example.photoapp.ui.AllPhotoScreen
+import com.example.photoapp.vm.AlbumDetailViewModel
+import com.example.photoapp.vm.AlbumsListViewModel
 import com.example.photoapp.vm.PhotoViewModel
+import com.example.photoapp.vm.albumDetailViewModelFactory
+import com.example.photoapp.vm.albumsListViewModelFactory
 import com.example.photoapp.vm.photoViewModelFactory
 
 class MainActivity : ComponentActivity() {
@@ -46,10 +50,12 @@ class MainActivity : ComponentActivity() {
 }
 
 enum class Screen(val route: String, val label: String, val icon: ImageVector) {
-    FIRST("first", "Первый", Icons.Filled.Search),
-    SECOND("second", "Второй", Icons.Filled.Home),
-    THIRD("third", "Третий", Icons.Filled.Settings)
+    FIRST("photos", "Фото", Icons.Filled.Search),
+    SECOND("albums", "Альбомы", Icons.Filled.Home),
+    THIRD("settings", "Настройки", Icons.Filled.Settings)
 }
+
+private const val ALBUM_DETAIL_ROUTE = "albums/{albumId}"
 
 @Composable
 fun MainScreen() {
@@ -59,6 +65,9 @@ fun MainScreen() {
 
     val app = LocalContext.current.applicationContext as PhotoApp
     val repository = app.photoRepository
+    val albumRepository = app.albumRepository
+    val albumItemRepository = app.albumItemRepository
+
 
     Scaffold(
         bottomBar = {
@@ -90,8 +99,37 @@ fun MainScreen() {
         ) {
             composable(Screen.FIRST.route) {
                 val vm: PhotoViewModel = viewModel(factory = photoViewModelFactory(repository))
-                AllPhotoScreen(viewModel = vm) }
-            composable(Screen.SECOND.route) { Text("Экран 2") }
+                AllPhotoScreen(viewModel = vm)
+            }
+
+            composable(Screen.SECOND.route) {
+                val vm: AlbumsListViewModel = viewModel(
+                    factory = albumsListViewModelFactory(albumRepository)
+                )
+                AlbumsScreen(
+                    viewModel = vm,
+                    onAlbumClick = { album ->
+                        navController.navigate("albums/${album.id}")
+                    }
+                )
+            }
+
+            composable(
+                route = ALBUM_DETAIL_ROUTE,
+                arguments = listOf(navArgument("albumId") { type = NavType.LongType })
+            ) {
+                val vm: AlbumDetailViewModel = viewModel(
+                    factory = albumDetailViewModelFactory(
+                        albumRepository,
+                        albumItemRepository,
+                        repository
+                    )
+                )
+                AlbumDetailScreen(
+                    viewModel = vm,
+                    onBack = { navController.popBackStack() }
+                )
+            }
             composable(Screen.THIRD.route) { Text("Экран 3") }
         }
     }

@@ -24,7 +24,7 @@ class PhotoViewModel(
     val photos: StateFlow<List<Photo>> = repository.getAllPhotos()
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.Lazily,
+            started = SharingStarted.WhileSubscribed(5_000),
             initialValue = emptyList()
         )
 

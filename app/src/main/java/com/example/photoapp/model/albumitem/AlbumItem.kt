@@ -14,7 +14,8 @@ import com.example.photoapp.model.photo.Photo
         ForeignKey(Photo::class, ["id"], ["photoId"], onDelete = ForeignKey.CASCADE),
     ],
     indices = [
-        Index("albumId")
+        Index("albumId"),
+        Index("photoId")
     ]
 )
 data class AlbumItem(
