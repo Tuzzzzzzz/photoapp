@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,8 +29,9 @@ fun PhotoRow(
     onSetMain: () -> Unit,
     onRemove: () -> Unit,
     onDescriptionChange: (String) -> Unit,
+    onClick: () -> Unit,
 ) {
-    var showEditDialog by remember { mutableStateOf(false) }
+    var showEditDialog by rememberSaveable { mutableStateOf(false) }
 
     Card(Modifier.fillMaxWidth()) {
         Row(
@@ -43,6 +45,7 @@ fun PhotoRow(
                 modifier = Modifier
                     .size(144.dp)
                     .clip(RoundedCornerShape(8.dp))
+                    .clickable(onClick = onClick)
             )
 
             Spacer(Modifier.width(12.dp))

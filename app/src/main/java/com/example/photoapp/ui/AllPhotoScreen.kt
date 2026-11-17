@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -26,6 +27,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,11 +57,11 @@ fun AllPhotoScreen(
         }
     }
 
+    var viewerIndex by rememberSaveable { mutableStateOf<Int?>(null) }
+
     fun onAddPhoto() = pickPhotosLauncher.launch(
         PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
     )
-
-    fun onPhotoClick(photo: Photo) = Unit
 
     fun onDelete(photo: Photo) = viewModel.deletePhoto(photo)
 
@@ -70,13 +75,21 @@ fun AllPhotoScreen(
         item(key = "add_button") {
             AddPhotoCell(onClick = ::onAddPhoto)
         }
-        items(photos, key = { it.id }) { photo ->
+        itemsIndexed(photos, key = { _, photo -> photo.id }) { index, photo ->
             PhotoCell(
                 photo = photo,
-                onClick = { onPhotoClick(photo) },
+                onClick = { viewerIndex = index },
                 onDelete = { onDelete(photo) },
             )
         }
+    }
+
+    viewerIndex?.let { start ->
+        PhotoViewerDialog(
+            photos = photos,
+            initialIndex = start,
+            onDismiss = { viewerIndex = null },
+        )
     }
 }
 

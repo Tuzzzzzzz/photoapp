@@ -11,7 +11,7 @@ import com.example.photoapp.model.albumitem.AlbumItemDao
 
 @Database(
     entities = [Photo::class, Album::class, AlbumItem::class],
-    version = 2,
+    version = 1,
     exportSchema = false,
 )
 abstract class PhotoDatabase : RoomDatabase() {

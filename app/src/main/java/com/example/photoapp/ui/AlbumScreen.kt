@@ -35,6 +35,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,9 +56,9 @@ import com.example.photoapp.vm.AlbumsListViewModel
 fun AlbumsScreen(viewModel: AlbumsListViewModel, onAlbumClick: (Album) -> Unit = {}) {
     val albums by viewModel.albums.collectAsStateWithLifecycle()
 
-    var showAddDialog by remember { mutableStateOf(false) }
-    var albumToEdit by remember { mutableStateOf<Album?>(null) }
-    var albumToDelete by remember { mutableStateOf<Album?>(null) }
+    var showAddDialog by rememberSaveable { mutableStateOf(false) }
+    var albumToEdit by rememberSaveable { mutableStateOf<Album?>(null) }
+    var albumToDelete by rememberSaveable { mutableStateOf<Album?>(null) }
 
     Scaffold(
         topBar = {
@@ -229,8 +230,8 @@ private fun AlbumEditDialog(
     onDismiss: () -> Unit,
     onConfirm: (name: String, description: String) -> Unit
 ) {
-    var name by remember { mutableStateOf(initialName) }
-    var description by remember { mutableStateOf(initialDescription) }
+    var name by rememberSaveable { mutableStateOf(initialName) }
+    var description by rememberSaveable { mutableStateOf(initialDescription) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
