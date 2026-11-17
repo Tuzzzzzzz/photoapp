@@ -36,19 +36,17 @@ fun PhotoRow(
             Modifier.padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // --- Превью ---
             AsyncImage(
                 model = File(photo.path),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
-                    .size(72.dp)
+                    .size(144.dp)
                     .clip(RoundedCornerShape(8.dp))
             )
 
             Spacer(Modifier.width(12.dp))
 
-            // --- Имя файла + подпись ---
             Column(Modifier.weight(1f)) {
                 Text(
                     text = photo.path.substringAfterLast('/'),
@@ -86,7 +84,6 @@ fun PhotoRow(
                 }
             }
 
-            // --- Действия ---
             IconButton(onClick = onSetMain) {
                 Icon(
                     if (isMain) Icons.Filled.Star else Icons.Outlined.StarBorder,
@@ -99,7 +96,6 @@ fun PhotoRow(
         }
     }
 
-    // --- Диалог редактирования подписи ---
     if (showEditDialog) {
         var text by remember(albumItem.description) {
             mutableStateOf(albumItem.description)

@@ -6,6 +6,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.photoapp.model.album.Album
 import com.example.photoapp.model.album.AlbumRepository
+import com.example.photoapp.model.album.AlbumWithMainPhoto
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -15,7 +16,7 @@ class AlbumsListViewModel(
     private val albumRepository: AlbumRepository,
 ) : ViewModel() {
 
-    val albums: StateFlow<List<Album>> = albumRepository.getAllAlbums()
+    val albums: StateFlow<List<AlbumWithMainPhoto>> = albumRepository.getAllAlbumsWithMainPhoto()
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
