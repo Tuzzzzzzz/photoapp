@@ -39,6 +39,7 @@ android {
 
 dependencies {
     implementation(libs.androidx.compose.foundation)
+    implementation(libs.androidx.compose.foundation.layout)
     ksp("androidx.room3:room3-compiler:3.0.3")
     implementation("io.coil-kt.coil3:coil-compose:3.6.3")
     implementation("androidx.compose.material:material-icons-core")

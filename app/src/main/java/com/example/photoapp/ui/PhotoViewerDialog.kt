@@ -1,8 +1,15 @@
-package com.example.photoapp.ui
+package com.example.photoapp.ui.viewer
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.pager.HorizontalPager
@@ -36,13 +43,17 @@ fun PhotoViewerDialog(
     photos: List<Photo>,
     initialIndex: Int,
     onDismiss: () -> Unit,
+    topBarActions: @Composable RowScope.(currentIndex: Int, photo: Photo) -> Unit = { _, _ -> },
+    bottomContent: @Composable (currentIndex: Int, photo: Photo) -> Unit = { _, _ -> },
+    overlay: @Composable BoxScope.(currentIndex: Int, photo: Photo) -> Unit = { _, _ -> },
+    bottomBar: @Composable (currentIndex: Int, photo: Photo) -> Unit = { _, _ -> },
 ) {
     if (photos.isEmpty()) return
 
     var currentPage by rememberSaveable { mutableIntStateOf(initialIndex) }
 
     val pagerState = rememberPagerState(
-        initialPage = currentPage.coerceIn(0, photos.lastIndex),
+        initialPage = initialIndex.coerceIn(0, photos.lastIndex),
         pageCount = { photos.size }
     )
 
@@ -63,36 +74,50 @@ fun PhotoViewerDialog(
                 state = pagerState,
                 modifier = Modifier.fillMaxSize(),
             ) { page ->
-                AsyncImage(
-                    model = File(photos[page].path),
-                    contentDescription = null,
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxSize(),
-                )
+                Box(Modifier.fillMaxSize()) {
+                    AsyncImage(
+                        model = File(photos[page].path),
+                        contentDescription = null,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                    overlay(pagerState.currentPage, photos[page])
+                }
             }
 
-            Text(
-                text = "${pagerState.currentPage + 1} / ${photos.size}",
-                color = Color.White,
-                style = MaterialTheme.typography.bodyMedium,
+            Row(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
+                    .fillMaxWidth()
                     .statusBarsPadding()
-                    .padding(16.dp)
-            )
-
-            IconButton(
-                onClick = onDismiss,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .statusBarsPadding()
-                    .padding(16.dp)
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    Icons.Filled.Close,
-                    contentDescription = "Закрыть",
-                    tint = Color.White,
+                Text(
+                    text = "${pagerState.currentPage + 1} / ${photos.size}",
+                    color = Color.White,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(start = 8.dp),
                 )
+                Spacer(Modifier.weight(1f))
+                topBarActions(pagerState.currentPage, photos[pagerState.currentPage])
+                IconButton(onClick = onDismiss) {
+                    Icon(
+                        Icons.Filled.Close,
+                        contentDescription = "Закрыть",
+                        tint = Color.White,
+                    )
+                }
+            }
+
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+            ) {
+                bottomContent(pagerState.currentPage, photos[pagerState.currentPage])
+                bottomBar(pagerState.currentPage, photos[pagerState.currentPage])
             }
         }
     }
