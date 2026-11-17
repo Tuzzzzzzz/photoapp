@@ -1,9 +1,9 @@
 package com.example.photoapp
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -22,14 +22,19 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navArgument
+import com.example.photoapp.settings.SettingsRepository
+import com.example.photoapp.settings.ThemeMode
 import com.example.photoapp.ui.AlbumDetailScreen
 import com.example.photoapp.ui.AlbumsScreen
 import com.example.photoapp.ui.AllPhotoScreen
+import com.example.photoapp.ui.SettingsScreen
 import com.example.photoapp.vm.AlbumDetailViewModel
 import com.example.photoapp.vm.AlbumsListViewModel
 import com.example.photoapp.vm.PhotoViewModel
@@ -37,12 +42,15 @@ import com.example.photoapp.vm.albumDetailViewModelFactory
 import com.example.photoapp.vm.albumsListViewModelFactory
 import com.example.photoapp.vm.photoViewModelFactory
 
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            PhotoappTheme {
+            val repo = remember { SettingsRepository(applicationContext) }
+            val themeMode by repo.themeMode.collectAsStateWithLifecycle(initialValue = ThemeMode.SYSTEM)
+
+            PhotoappTheme(themeMode = themeMode) {
                 MainScreen()
             }
         }
@@ -130,7 +138,7 @@ fun MainScreen() {
                     onBack = { navController.popBackStack() }
                 )
             }
-            composable(Screen.THIRD.route) { Text("Экран 3") }
+            composable(Screen.THIRD.route) { SettingsScreen() }
         }
     }
 }
