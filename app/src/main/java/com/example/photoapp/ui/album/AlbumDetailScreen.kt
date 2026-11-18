@@ -1,39 +1,29 @@
-package com.example.photoapp.ui
+package com.example.photoapp.ui.album
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
-import com.example.photoapp.model.photo.Photo
 import com.example.photoapp.ui.viewer.PhotoViewerDialog
 import com.example.photoapp.vm.AlbumDetailViewModel
-import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -48,6 +38,12 @@ fun AlbumDetailScreen(
     var showPicker by rememberSaveable { mutableStateOf(false) }
     var viewerIndex by rememberSaveable { mutableStateOf<Int?>(null) }
     var showFullDescription by rememberSaveable { mutableStateOf<String?>(null) }
+
+    val onSetMain: (Long, Long) -> Unit = { photoId, mainPhotoId ->
+        viewModel.setMainPhoto(
+            if (mainPhotoId == photoId) -1L else photoId
+        )
+    }
 
     val currentAlbum = album
     if (currentAlbum == null) {
@@ -102,7 +98,7 @@ fun AlbumDetailScreen(
                         photo = entry.photo,
                         albumItem = entry.item,
                         isMain = currentAlbum.mainPhotoId == entry.item.photoId,
-                        onSetMain = { viewModel.setMainPhoto(entry.item.photoId) },
+                        onSetMain = { onSetMain(entry.photo.id, currentAlbum.mainPhotoId) },
                         onRemove = { viewModel.removePhotoFromAlbum(entry.item.photoId) },
                         onDescriptionChange = { newText ->
                             viewModel.updateDescription(entry.item, newText)
@@ -140,7 +136,7 @@ fun AlbumDetailScreen(
                 topBarActions = { _, photo ->
                     val entry = items.firstOrNull { it.photo.id == photo.id }
                     val isMain = currentAlbum.mainPhotoId == photo.id
-                    IconButton(onClick = { viewModel.setMainPhoto(photo.id) }) {
+                    IconButton(onClick = { onSetMain(photo.id, currentAlbum.mainPhotoId) }) {
                         Icon(
                             if (isMain) Icons.Filled.Star else Icons.Outlined.StarBorder,
                             contentDescription = "Сделать главным",
@@ -159,147 +155,28 @@ fun AlbumDetailScreen(
                         }
                     }
                 },
-                bottomContent = { _, photo ->
-                    val entry = items.firstOrNull { it.photo.id == photo.id }
-                    if (entry != null && entry.item.description.isNotBlank()) {
-                        Box(
-                            Modifier
-                                .fillMaxWidth()
-                                .background(Color.Black.copy(alpha = 0.6f))
-                                .heightIn(max = 200.dp)
-                        ) {
-                            Column(
-                                Modifier
-                                    .verticalScroll(rememberScrollState())
-                                    .padding(16.dp)
-                            ) {
-                                Text(
-                                    entry.item.description,
-                                    color = Color.White,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                )
-                            }
-                        }
-                    }
-                },
             )
         } else {
             viewerIndex = null
         }
-    }
-}
 
-@Composable
-fun PhotoPickerDialog(
-    allPhotos: List<Photo>,
-    alreadyIn: Set<Long>,
-    onDismiss: () -> Unit,
-    onApply: (added: Set<Long>, removed: Set<Long>) -> Unit,
-) {
-    val initial = remember { alreadyIn }
-    var selected by remember { mutableStateOf(initial) }
-    var viewerPhotoId by rememberSaveable { mutableStateOf<Long?>(null) }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Фото в альбоме") },
-        text = {
-            if (allPhotos.isEmpty()) {
-                Text("В приложении пока нет фото.")
-            } else {
-                LazyColumn(Modifier.heightIn(max = 400.dp)) {
-                    items(allPhotos, key = { it.id }) { photo ->
-                        val checked = photo.id in selected
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Checkbox(
-                                checked = checked,
-                                onCheckedChange = { isChecked ->
-                                    selected = if (isChecked) selected + photo.id
-                                    else selected - photo.id
-                                }
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            AsyncImage(
-                                model = File(photo.path),
-                                contentDescription = null,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier
-                                    .size(144.dp)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .clickable {
-                                        viewerPhotoId = photo.id
-                                    }
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                photo.path.substringAfterLast('/'),
-                                maxLines = 1,
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                onApply(selected - initial, initial - selected)
-            }) { Text("Готово") }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Закрыть") }
-        },
-    )
-
-    viewerPhotoId?.let { id ->
-        val index = allPhotos.indexOfFirst { it.id == id }
-        if (index >= 0) {
-            PhotoViewerDialog(
-                photos = allPhotos,
-                initialIndex = index,
-                onDismiss = { viewerPhotoId = null },
-                overlay = { _, photo ->
-                    val checked = photo.id in selected
-                    IconButton(
-                        onClick = {
-                            selected = if (checked) selected - photo.id
-                            else selected + photo.id
-                        },
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .padding(24.dp)
-                            .size(32.dp),
+        showFullDescription?.let { text ->
+            AlertDialog(
+                onDismissRequest = { showFullDescription = null },
+                title = { Text("Описание") },
+                text = {
+                    Column(
+                        Modifier
+                            .heightIn(max = 400.dp)
+                            .verticalScroll(rememberScrollState())
                     ) {
-                        Icon(
-                            if (checked) Icons.Filled.CheckCircle
-                            else Icons.Outlined.RadioButtonUnchecked,
-                            contentDescription = null,
-                            tint = if (checked) MaterialTheme.colorScheme.primary
-                            else Color.White,
-                        )
+                        Text(text)
                     }
                 },
-                bottomBar = { _, _ ->
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .background(Color.Black.copy(alpha = 0.6f))
-                            .padding(16.dp),
-                        horizontalArrangement = Arrangement.Start,
-                    ) {
-                        TextButton(onClick = { viewerPhotoId = null }) {
-                            Text("Закрыть", color = Color.White)
-                        }
-                    }
+                confirmButton = {
+                    TextButton(onClick = { showFullDescription = null }) { Text("Закрыть") }
                 },
             )
-        } else {
-            viewerPhotoId = null
         }
     }
 }

@@ -34,5 +34,6 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setLanguage(tag: String) {
         context.dataStore.edit { it[languageKey] = tag }
+        LocaleManager.apply(tag)
     }
 }

@@ -31,10 +31,10 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navArgument
 import com.example.photoapp.settings.SettingsRepository
 import com.example.photoapp.settings.ThemeMode
-import com.example.photoapp.ui.AlbumDetailScreen
-import com.example.photoapp.ui.AlbumsScreen
-import com.example.photoapp.ui.AllPhotoScreen
-import com.example.photoapp.ui.SettingsScreen
+import com.example.photoapp.ui.album.AlbumDetailScreen
+import com.example.photoapp.ui.album.AlbumsScreen
+import com.example.photoapp.ui.allphoto.AllPhotoScreen
+import com.example.photoapp.ui.settings.SettingsScreen
 import com.example.photoapp.vm.AlbumDetailViewModel
 import com.example.photoapp.vm.AlbumsListViewModel
 import com.example.photoapp.vm.PhotoViewModel

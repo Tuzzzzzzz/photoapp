@@ -1,4 +1,4 @@
-package com.example.photoapp.ui
+package com.example.photoapp.ui.settings
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
@@ -69,7 +69,6 @@ fun SettingsScreen() {
                         selected = language == tag,
                         onClick = {
                             scope.launch { repo.setLanguage(tag) }
-                            LocaleManager.apply(tag)
                         }
                     )
                     .padding(vertical = 8.dp),

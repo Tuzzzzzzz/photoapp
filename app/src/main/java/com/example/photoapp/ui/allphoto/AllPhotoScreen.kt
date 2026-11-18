@@ -1,4 +1,4 @@
-package com.example.photoapp.ui
+package com.example.photoapp.ui.allphoto
 
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult

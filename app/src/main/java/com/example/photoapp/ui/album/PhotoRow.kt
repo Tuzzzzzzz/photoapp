@@ -1,4 +1,4 @@
-package com.example.photoapp.ui
+package com.example.photoapp.ui.album
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -51,13 +51,6 @@ fun PhotoRow(
             Spacer(Modifier.width(12.dp))
 
             Column(Modifier.weight(1f)) {
-                Text(
-                    text = photo.path.substringAfterLast('/'),
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-
                 Spacer(Modifier.height(4.dp))
 
                 if (albumItem.description.isBlank()) {
