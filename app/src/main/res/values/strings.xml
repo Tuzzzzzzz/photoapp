@@ -9,4 +9,47 @@
     <string name="language_system">Как в системе</string>
     <string name="language_ru">Русский</string>
     <string name="language_en">English</string>
+
+    <string name="album_title">Альбом</string>
+    <string name="album_not_found">Альбом не найден</string>
+    <string name="back">Назад</string>
+    <string name="add_photo">Добавить фото</string>
+    <string name="album_empty_message">В альбоме пока нет фото.\nНажмите «+», чтобы добавить.</string>
+    <string name="close">Закрыть</string>
+
+    <string name="set_main_photo">Сделать главным</string>
+    <string name="remove_from_album">Убрать из альбома</string>
+    <string name="description">Описание</string>
+
+    <string name="album_edit_create_title">Новый альбом</string>
+    <string name="album_edit_rename_title">Переименовать альбом</string>
+    <string name="album_edit_name_label">Название</string>
+    <string name="save">Сохранить</string>
+    <string name="cancel">Отмена</string>
+
+    <string name="edit">Изменить</string>
+    <string name="delete">Удалить</string>
+
+    <string name="albums_title">Альбомы</string>
+    <string name="add_album">Добавить альбом</string>
+    <string name="albums_empty_message">Пока нет альбомов.\nНажмите «+», чтобы создать первый альбом</string>
+
+    <string name="album_delete_title">Удалить альбом?</string>
+    <string name="album_delete_message">Альбом «%1$s» будет удалён без возможности восстановления.</string>
+
+    <string name="photo_picker_title">Фото в альбоме</string>
+    <string name="photo_picker_empty">В приложении пока нет фото.</string>
+    <string name="done">Готово</string>
+
+    <string name="photo_caption_add">Добавить подпись…</string>
+    <string name="photo_main_label">Главное фото</string>
+
+    <string name="photo_caption_dialog_title">Подпись к фото</string>
+    <string name="photo_caption_label">Подпись</string>
+
+    <string name="delete_photo">Удалить фото</string>
+
+    <string name="nav_photos">Фото</string>
+    <string name="nav_albums">Альбомы</string>
+    <string name="nav_settings">Настройки</string>
 </resources>

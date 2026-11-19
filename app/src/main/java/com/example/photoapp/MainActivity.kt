@@ -3,31 +3,32 @@ package com.example.photoapp
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
-import com.example.photoapp.ui.theme.PhotoappTheme
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.Icon
-import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.photoapp.settings.SettingsRepository
 import com.example.photoapp.settings.ThemeMode
@@ -35,6 +36,7 @@ import com.example.photoapp.ui.album.AlbumDetailScreen
 import com.example.photoapp.ui.album.AlbumsScreen
 import com.example.photoapp.ui.allphoto.AllPhotoScreen
 import com.example.photoapp.ui.settings.SettingsScreen
+import com.example.photoapp.ui.theme.PhotoappTheme
 import com.example.photoapp.vm.AlbumDetailViewModel
 import com.example.photoapp.vm.AlbumsListViewModel
 import com.example.photoapp.vm.PhotoViewModel
@@ -57,10 +59,14 @@ class MainActivity : AppCompatActivity() {
     }
 }
 
-enum class Screen(val route: String, val label: String, val icon: ImageVector) {
-    FIRST("photos", "Фото", Icons.Filled.Search),
-    SECOND("albums", "Альбомы", Icons.Filled.Home),
-    THIRD("settings", "Настройки", Icons.Filled.Settings)
+enum class Screen(
+    val route: String,
+    @StringRes val labelRes: Int,
+    val icon: ImageVector
+) {
+    FIRST("photos", R.string.nav_photos, Icons.Filled.Search),
+    SECOND("albums", R.string.nav_albums, Icons.Filled.Home),
+    THIRD("settings", R.string.nav_settings, Icons.Filled.Settings)
 }
 
 private const val ALBUM_DETAIL_ROUTE = "albums/{albumId}"
@@ -90,11 +96,13 @@ fun MainScreen() {
                                 restoreState = true
                             }
                         },
-                        icon = {Icon(
-                            imageVector = screen.icon,
-                            contentDescription = screen.label
-                        )},
-                        label = { Text(screen.label) }
+                        icon = {
+                            Icon(
+                                imageVector = screen.icon,
+                                contentDescription = stringResource(screen.labelRes)
+                            )
+                        },
+                        label = { Text(stringResource(screen.labelRes)) }
                     )
                 }
             }

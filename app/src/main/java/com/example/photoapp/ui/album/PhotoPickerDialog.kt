@@ -34,8 +34,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.example.photoapp.R
 import com.example.photoapp.model.photo.Photo
 import com.example.photoapp.ui.viewer.PhotoViewerDialog
 import java.io.File
@@ -53,10 +55,10 @@ fun PhotoPickerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Фото в альбоме") },
+        title = { Text(stringResource(R.string.photo_picker_title)) },
         text = {
             if (allPhotos.isEmpty()) {
-                Text("В приложении пока нет фото.")
+                Text(stringResource(R.string.photo_picker_empty))
             } else {
                 LazyColumn(Modifier.heightIn(max = 400.dp)) {
                     items(allPhotos, key = { it.id }) { photo ->
@@ -94,10 +96,10 @@ fun PhotoPickerDialog(
         confirmButton = {
             TextButton(onClick = {
                 onApply(selected - initial, initial - selected)
-            }) { Text("Готово") }
+            }) { Text(stringResource(R.string.done)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Закрыть") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) }
         },
     )
 
@@ -138,7 +140,7 @@ fun PhotoPickerDialog(
                         horizontalArrangement = Arrangement.Start,
                     ) {
                         TextButton(onClick = { viewerPhotoId = null }) {
-                            Text("Закрыть", color = Color.White)
+                            Text(stringResource(R.string.close), color = Color.White)
                         }
                     }
                 },

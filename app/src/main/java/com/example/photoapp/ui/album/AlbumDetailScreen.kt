@@ -1,6 +1,5 @@
 package com.example.photoapp.ui.album
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyColumn
@@ -20,10 +19,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.photoapp.ui.viewer.PhotoViewerDialog
 import com.example.photoapp.vm.AlbumDetailViewModel
+import com.example.photoapp.R
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,17 +52,17 @@ fun AlbumDetailScreen(
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = { Text("Альбом") },
+                    title = { Text(stringResource(R.string.album_title)) },
                     navigationIcon = {
                         IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                         }
                     }
                 )
             }
         ) { padding ->
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                Text("Альбом не найден")
+                Text(stringResource(R.string.album_not_found))
             }
         }
         return
@@ -72,20 +74,20 @@ fun AlbumDetailScreen(
                 title = { Text(currentAlbum.name) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 }
             )
         },
         floatingActionButton = {
             FloatingActionButton(onClick = { showPicker = true }) {
-                Icon(Icons.Filled.Add, contentDescription = "Добавить фото")
+                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add_photo))
             }
         }
     ) { padding ->
         if (items.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                Text("В альбоме пока нет фото.\nНажмите «+», чтобы добавить.")
+                Text(stringResource(R.string.album_empty_message))
             }
         } else {
             LazyColumn(
@@ -139,7 +141,7 @@ fun AlbumDetailScreen(
                     IconButton(onClick = { onSetMain(photo.id, currentAlbum.mainPhotoId) }) {
                         Icon(
                             if (isMain) Icons.Filled.Star else Icons.Outlined.StarBorder,
-                            contentDescription = "Сделать главным",
+                            contentDescription = stringResource(R.string.set_main_photo),
                             tint = if (isMain) Color(0xFFFFC107) else Color.White,
                         )
                     }
@@ -147,11 +149,11 @@ fun AlbumDetailScreen(
                         viewModel.removePhotoFromAlbum(photo.id)
                         viewerIndex = null
                     }) {
-                        Icon(Icons.Filled.Delete, contentDescription = "Убрать из альбома", tint = Color.White)
+                        Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.remove_from_album), tint = Color.White)
                     }
                     if (entry != null && entry.item.description.isNotBlank()) {
                         IconButton(onClick = { showFullDescription = entry.item.description }) {
-                            Icon(Icons.Filled.Info, contentDescription = "Описание", tint = Color.White)
+                            Icon(Icons.Filled.Info, contentDescription = stringResource(R.string.description), tint = Color.White)
                         }
                     }
                 },
@@ -163,7 +165,7 @@ fun AlbumDetailScreen(
         showFullDescription?.let { text ->
             AlertDialog(
                 onDismissRequest = { showFullDescription = null },
-                title = { Text("Описание") },
+                title = { Text(stringResource(R.string.description)) },
                 text = {
                     Column(
                         Modifier
@@ -174,7 +176,7 @@ fun AlbumDetailScreen(
                     }
                 },
                 confirmButton = {
-                    TextButton(onClick = { showFullDescription = null }) { Text("Закрыть") }
+                    TextButton(onClick = { showFullDescription = null }) { Text(stringResource(R.string.close)) }
                 },
             )
         }

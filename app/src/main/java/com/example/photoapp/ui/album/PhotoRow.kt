@@ -14,9 +14,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.example.photoapp.R
 import com.example.photoapp.model.albumitem.AlbumItem
 import com.example.photoapp.model.photo.Photo
 import java.io.File
@@ -55,7 +57,7 @@ fun PhotoRow(
 
                 if (albumItem.description.isBlank()) {
                     Text(
-                        text = "Добавить подпись…",
+                        text = stringResource(R.string.photo_caption_add),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.clickable { showEditDialog = true }
@@ -73,7 +75,7 @@ fun PhotoRow(
                 if (isMain) {
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "Главное фото",
+                        stringResource(R.string.photo_main_label),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -83,11 +85,14 @@ fun PhotoRow(
             IconButton(onClick = onSetMain) {
                 Icon(
                     if (isMain) Icons.Filled.Star else Icons.Outlined.StarBorder,
-                    contentDescription = "Сделать главным"
+                    contentDescription = stringResource(R.string.set_main_photo)
                 )
             }
             IconButton(onClick = onRemove) {
-                Icon(Icons.Filled.Delete, contentDescription = "Удалить из альбома")
+                Icon(
+                    Icons.Filled.Delete,
+                    contentDescription = stringResource(R.string.remove_from_album)
+                )
             }
         }
     }
@@ -98,12 +103,12 @@ fun PhotoRow(
         }
         AlertDialog(
             onDismissRequest = { showEditDialog = false },
-            title = { Text("Подпись к фото") },
+            title = { Text(stringResource(R.string.photo_caption_dialog_title)) },
             text = {
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it },
-                    label = { Text("Подпись") },
+                    label = { Text(stringResource(R.string.photo_caption_label)) },
                     modifier = Modifier.fillMaxWidth(),
                     maxLines = 4
                 )
@@ -112,10 +117,12 @@ fun PhotoRow(
                 TextButton(onClick = {
                     onDescriptionChange(text.trim())
                     showEditDialog = false
-                }) { Text("Сохранить") }
+                }) { Text(stringResource(R.string.save)) }
             },
             dismissButton = {
-                TextButton(onClick = { showEditDialog = false }) { Text("Отмена") }
+                TextButton(onClick = { showEditDialog = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
             }
         )
     }

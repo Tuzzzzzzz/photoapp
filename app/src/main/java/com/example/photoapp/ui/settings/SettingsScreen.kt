@@ -11,7 +11,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.photoapp.R
-import com.example.photoapp.settings.LocaleManager
 import com.example.photoapp.settings.SettingsRepository
 import com.example.photoapp.settings.ThemeMode
 import kotlinx.coroutines.launch

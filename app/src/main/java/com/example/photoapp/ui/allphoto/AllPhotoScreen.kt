@@ -35,9 +35,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.example.photoapp.R
 import com.example.photoapp.model.photo.Photo
 import com.example.photoapp.ui.viewer.PhotoViewerDialog
 import com.example.photoapp.vm.PhotoViewModel
@@ -94,7 +96,11 @@ fun AllPhotoScreen(
                     viewModel.deletePhoto(photo)
                     viewerIndex = null
                 }) {
-                    Icon(Icons.Filled.Delete, contentDescription = "Удалить", tint = Color.White)
+                    Icon(
+                        Icons.Filled.Delete,
+                        contentDescription = stringResource(R.string.delete_photo),
+                        tint = Color.White
+                    )
                 }
             },
         )
@@ -113,7 +119,7 @@ private fun AddPhotoCell(onClick: () -> Unit) {
     ) {
         Icon(
             imageVector = Icons.Default.Add,
-            contentDescription = "Добавить фото",
+            contentDescription = stringResource(R.string.add_photo),
             modifier = Modifier.size(40.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -146,7 +152,11 @@ private fun PhotoCell(
                 .background(Color.Black.copy(alpha = 0.4f), CircleShape)
                 .size(28.dp),
         ) {
-            Icon(Icons.Default.Close, contentDescription = "Удалить", tint = Color.White)
+            Icon(
+                Icons.Default.Close,
+                contentDescription = stringResource(R.string.delete_photo),
+                tint = Color.White
+            )
         }
     }
 }
