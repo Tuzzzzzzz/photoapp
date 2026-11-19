@@ -13,6 +13,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.*
@@ -179,6 +180,13 @@ fun AlbumDetailScreen(
                         viewerIndex = null
                     }) {
                         Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.remove_from_album), tint = Color.White)
+                    }
+                    IconButton(onClick = { onShare(entry!!.photo.path, entry.item.description) }) {
+                        Icon(
+                            Icons.Filled.Share,
+                            contentDescription = stringResource(R.string.share_album_item),
+                            tint = Color.White
+                        )
                     }
                     if (entry != null && entry.item.description.isNotBlank()) {
                         IconButton(onClick = { showFullDescription = entry.item.description }) {
