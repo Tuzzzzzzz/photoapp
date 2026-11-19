@@ -1,5 +1,7 @@
 package com.example.photoapp.ui.album
 
+import android.annotation.SuppressLint
+import android.content.Intent
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyColumn
@@ -19,12 +21,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.photoapp.ui.viewer.PhotoViewerDialog
 import com.example.photoapp.vm.AlbumDetailViewModel
 import com.example.photoapp.R
+import java.io.File
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -45,6 +50,29 @@ fun AlbumDetailScreen(
         viewModel.setMainPhoto(
             if (mainPhotoId == photoId) -1L else photoId
         )
+    }
+
+    val context = LocalContext.current
+    val shareTitle = stringResource(R.string.share_album_item)
+
+    val onShare: (String, String) -> Unit = remember(context, shareTitle) {
+        { photoPath, description ->
+            val photoUri =
+                FileProvider.getUriForFile(
+                    context,
+                    "${context.packageName}.fileprovider",
+                    File(photoPath)
+                )
+            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "image/*"
+                putExtra(Intent.EXTRA_STREAM, photoUri)
+                if (description.isNotBlank()) {
+                    putExtra(Intent.EXTRA_TEXT, description)
+                }
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            context.startActivity(Intent.createChooser(shareIntent, shareTitle))
+        }
     }
 
     val currentAlbum = album
@@ -105,7 +133,8 @@ fun AlbumDetailScreen(
                         onDescriptionChange = { newText ->
                             viewModel.updateDescription(entry.item, newText)
                         },
-                        onClick = { viewerIndex = index }
+                        onClick = { viewerIndex = index },
+                        onShare = { onShare(entry.photo.path, entry.item.description) }
                     )
                 }
             }

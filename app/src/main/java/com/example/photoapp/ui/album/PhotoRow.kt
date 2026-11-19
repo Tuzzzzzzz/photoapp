@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.*
@@ -32,6 +33,7 @@ fun PhotoRow(
     onRemove: () -> Unit,
     onDescriptionChange: (String) -> Unit,
     onClick: () -> Unit,
+    onShare: () -> Unit,
 ) {
     var showEditDialog by rememberSaveable { mutableStateOf(false) }
 
@@ -92,6 +94,12 @@ fun PhotoRow(
                 Icon(
                     Icons.Filled.Delete,
                     contentDescription = stringResource(R.string.remove_from_album)
+                )
+            }
+            IconButton(onClick = onShare) {
+                Icon(
+                    Icons.Filled.Share,
+                    contentDescription = stringResource(R.string.share_album_item)
                 )
             }
         }

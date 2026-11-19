@@ -52,4 +52,5 @@
     <string name="nav_photos">Фото</string>
     <string name="nav_albums">Альбомы</string>
     <string name="nav_settings">Настройки</string>
+    <string name="share_album_item">Поделиться фото и его описанием</string>
 </resources>
