@@ -3,9 +3,9 @@ package com.example.photoapp.ui.album
 import android.annotation.SuppressLint
 import android.content.Intent
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -27,11 +27,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.photoapp.ui.viewer.PhotoViewerDialog
+import com.example.photoapp.ui.allphoto.PhotoViewerDialog
 import com.example.photoapp.vm.AlbumDetailViewModel
 import com.example.photoapp.R
 import java.io.File
-
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -47,10 +46,10 @@ fun AlbumDetailScreen(
     var viewerIndex by rememberSaveable { mutableStateOf<Int?>(null) }
     var showFullDescription by rememberSaveable { mutableStateOf<String?>(null) }
 
+    val listState = rememberLazyListState()
+
     val onSetMain: (Long, Long) -> Unit = { photoId, mainPhotoId ->
-        viewModel.setMainPhoto(
-            if (mainPhotoId == photoId) -1L else photoId
-        )
+        viewModel.setMainPhoto(if (mainPhotoId == photoId) -1L else photoId)
     }
 
     val context = LocalContext.current
@@ -58,18 +57,15 @@ fun AlbumDetailScreen(
 
     val onShare: (String, String) -> Unit = remember(context, shareTitle) {
         { photoPath, description ->
-            val photoUri =
-                FileProvider.getUriForFile(
-                    context,
-                    "${context.packageName}.fileprovider",
-                    File(photoPath)
-                )
+            val photoUri = FileProvider.getUriForFile(
+                context,
+                "${context.packageName}.fileprovider",
+                File(photoPath)
+            )
             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "image/*"
                 putExtra(Intent.EXTRA_STREAM, photoUri)
-                if (description.isNotBlank()) {
-                    putExtra(Intent.EXTRA_TEXT, description)
-                }
+                if (description.isNotBlank()) putExtra(Intent.EXTRA_TEXT, description)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             context.startActivity(Intent.createChooser(shareIntent, shareTitle))
@@ -84,7 +80,10 @@ fun AlbumDetailScreen(
                     title = { Text(stringResource(R.string.album_title)) },
                     navigationIcon = {
                         IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.back)
+                            )
                         }
                     }
                 )
@@ -103,7 +102,10 @@ fun AlbumDetailScreen(
                 title = { Text(currentAlbum.name) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.back)
+                        )
                     }
                 }
             )
@@ -120,6 +122,7 @@ fun AlbumDetailScreen(
             }
         } else {
             LazyColumn(
+                state = listState,
                 modifier = Modifier.fillMaxSize().padding(padding),
                 contentPadding = PaddingValues(12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -164,22 +167,30 @@ fun AlbumDetailScreen(
             PhotoViewerDialog(
                 photos = photos,
                 initialIndex = start,
-                onDismiss = { viewerIndex = null },
-                topBarActions = { _, photo ->
+                onDismiss = { lastIndex ->
+                    viewerIndex = null
+                    listState.requestScrollToItem(lastIndex)
+                },
+                topBarActions = { photo ->
                     val entry = items.firstOrNull { it.photo.id == photo.id }
                     val isMain = currentAlbum.mainPhotoId == photo.id
                     IconButton(onClick = { onSetMain(photo.id, currentAlbum.mainPhotoId) }) {
                         Icon(
                             if (isMain) Icons.Filled.Star else Icons.Outlined.StarBorder,
                             contentDescription = stringResource(R.string.set_main_photo),
-                            tint = if (isMain) Color(0xFFFFC107) else Color.White,
+                            tint = Color.White,
                         )
                     }
                     IconButton(onClick = {
+                        if (photos.size <= 1) viewerIndex = null
+                        if (viewerIndex == photos.lastIndex) viewerIndex = viewerIndex!! - 1
                         viewModel.removePhotoFromAlbum(photo.id)
-                        viewerIndex = null
                     }) {
-                        Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.remove_from_album), tint = Color.White)
+                        Icon(
+                            Icons.Filled.Delete,
+                            contentDescription = stringResource(R.string.remove_from_album),
+                            tint = Color.White
+                        )
                     }
                     IconButton(onClick = { onShare(entry!!.photo.path, entry.item.description) }) {
                         Icon(
@@ -190,7 +201,11 @@ fun AlbumDetailScreen(
                     }
                     if (entry != null && entry.item.description.isNotBlank()) {
                         IconButton(onClick = { showFullDescription = entry.item.description }) {
-                            Icon(Icons.Filled.Info, contentDescription = stringResource(R.string.description), tint = Color.White)
+                            Icon(
+                                Icons.Filled.Info,
+                                contentDescription = stringResource(R.string.description),
+                                tint = Color.White
+                            )
                         }
                     }
                 },
@@ -198,24 +213,26 @@ fun AlbumDetailScreen(
         } else {
             viewerIndex = null
         }
+    }
 
-        showFullDescription?.let { text ->
-            AlertDialog(
-                onDismissRequest = { showFullDescription = null },
-                title = { Text(stringResource(R.string.description)) },
-                text = {
-                    Column(
-                        Modifier
-                            .heightIn(max = 400.dp)
-                            .verticalScroll(rememberScrollState())
-                    ) {
-                        Text(text)
-                    }
-                },
-                confirmButton = {
-                    TextButton(onClick = { showFullDescription = null }) { Text(stringResource(R.string.close)) }
-                },
-            )
-        }
+    showFullDescription?.let { text ->
+        AlertDialog(
+            onDismissRequest = { showFullDescription = null },
+            title = { Text(stringResource(R.string.description)) },
+            text = {
+                Column(
+                    Modifier
+                        .heightIn(max = 400.dp)
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    Text(text)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showFullDescription = null }) {
+                    Text(stringResource(R.string.close))
+                }
+            },
+        )
     }
 }

@@ -53,4 +53,10 @@
     <string name="nav_albums">Albums</string>
     <string name="nav_settings">Settings</string>
     <string name="share_album_item">Share photo with description</string>
+
+    <string name="photo_delete_title">Delete photo?</string>
+    <string name="photo_delete_message">This photo will be permanently deleted.</string>
+
+    <string name="photo_remove_title">Remove from album?</string>
+    <string name="photo_remove_message">The photo will stay in your gallery.</string>
 </resources>

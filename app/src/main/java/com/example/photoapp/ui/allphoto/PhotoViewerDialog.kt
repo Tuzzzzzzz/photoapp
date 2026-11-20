@@ -1,15 +1,12 @@
-package com.example.photoapp.ui.viewer
+package com.example.photoapp.ui.allphoto
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.pager.HorizontalPager
@@ -44,11 +41,9 @@ import java.io.File
 fun PhotoViewerDialog(
     photos: List<Photo>,
     initialIndex: Int,
-    onDismiss: () -> Unit,
-    topBarActions: @Composable RowScope.(currentIndex: Int, photo: Photo) -> Unit = { _, _ -> },
-    bottomContent: @Composable (currentIndex: Int, photo: Photo) -> Unit = { _, _ -> },
-    overlay: @Composable BoxScope.(currentIndex: Int, photo: Photo) -> Unit = { _, _ -> },
-    bottomBar: @Composable (currentIndex: Int, photo: Photo) -> Unit = { _, _ -> },
+    onDismiss: (lastViewedIndex: Int) -> Unit,
+    topBarActions: @Composable (photo: Photo) -> Unit = { _ -> },
+    overlayContent: @Composable () -> Unit = {},
 ) {
     if (photos.isEmpty()) return
 
@@ -64,7 +59,7 @@ fun PhotoViewerDialog(
     }
 
     Dialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { onDismiss(pagerState.currentPage) },
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
         Box(
@@ -83,7 +78,6 @@ fun PhotoViewerDialog(
                         contentScale = ContentScale.Fit,
                         modifier = Modifier.fillMaxSize(),
                     )
-                    overlay(pagerState.currentPage, photos[page])
                 }
             }
 
@@ -95,15 +89,16 @@ fun PhotoViewerDialog(
                     .padding(horizontal = 8.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                val safePage = pagerState.currentPage.coerceIn(0, photos.lastIndex)
                 Text(
-                    text = "${pagerState.currentPage + 1} / ${photos.size}",
+                    text = "${safePage + 1} / ${photos.size}",
                     color = Color.White,
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(start = 8.dp),
                 )
                 Spacer(Modifier.weight(1f))
-                topBarActions(pagerState.currentPage, photos[pagerState.currentPage])
-                IconButton(onClick = onDismiss) {
+                topBarActions( photos[safePage])
+                IconButton(onClick = { onDismiss(pagerState.currentPage) }) {
                     Icon(
                         Icons.Filled.Close,
                         contentDescription = stringResource(R.string.close),
@@ -111,16 +106,7 @@ fun PhotoViewerDialog(
                     )
                 }
             }
-
-            Column(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .navigationBarsPadding()
-            ) {
-                bottomContent(pagerState.currentPage, photos[pagerState.currentPage])
-                bottomBar(pagerState.currentPage, photos[pagerState.currentPage])
-            }
+            overlayContent()
         }
     }
 }

@@ -53,4 +53,10 @@
     <string name="nav_albums">Альбомы</string>
     <string name="nav_settings">Настройки</string>
     <string name="share_album_item">Поделиться фото и его описанием</string>
+
+    <string name="photo_delete_title">Удалить фото?</string>
+    <string name="photo_delete_message">Фото будет удалено без возможности восстановления.</string>
+
+    <string name="photo_remove_title">Убрать из альбома?</string>
+    <string name="photo_remove_message">Фото останется в галерее, но будет убрано из этого альбома.</string>
 </resources>

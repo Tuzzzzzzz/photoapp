@@ -2,9 +2,11 @@ package com.example.photoapp.ui.album
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.StarBorder
@@ -35,100 +37,118 @@ fun PhotoRow(
     onClick: () -> Unit,
     onShare: () -> Unit,
 ) {
-    var showEditDialog by rememberSaveable { mutableStateOf(false) }
+    var showEdit by rememberSaveable { mutableStateOf(false) }
+    var showDeleteConfirm by rememberSaveable { mutableStateOf(false) }
 
-    Card(Modifier.fillMaxWidth()) {
+    Card(Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp)) {
         Row(
-            Modifier.padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically
+            Modifier.fillMaxWidth()
+                .height(IntrinsicSize.Min)
+                .padding(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             AsyncImage(
                 model = File(photo.path),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .size(144.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .clickable(onClick = onClick)
+                modifier = Modifier.size(170.dp).clip(RoundedCornerShape(10.dp))
+                    .clickable(onClick = onClick),
             )
 
             Spacer(Modifier.width(12.dp))
 
-            Column(Modifier.weight(1f)) {
-                Spacer(Modifier.height(4.dp))
-
-                if (albumItem.description.isBlank()) {
-                    Text(
-                        text = stringResource(R.string.photo_caption_add),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.clickable { showEditDialog = true }
-                    )
-                } else {
-                    Text(
-                        text = albumItem.description,
-                        style = MaterialTheme.typography.bodySmall,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.clickable { showEditDialog = true }
-                    )
+            Column(Modifier.weight(1f).fillMaxHeight()) {
+                Column(Modifier.weight(1f).fillMaxWidth()) {
+                    if (albumItem.description.isNotBlank()) {
+                        Text(
+                            text = albumItem.description,
+                            style = MaterialTheme.typography.bodyMedium,
+                            maxLines = 4,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
                 }
 
-                if (isMain) {
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        stringResource(R.string.photo_main_label),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        Icons.Filled.Edit,
+                        contentDescription = stringResource(R.string.edit),
+                        modifier = Modifier.clip(CircleShape)
+                            .clickable { showEdit = true }
+                            .padding(8.dp).size(24.dp),
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Icon(
+                        if (isMain) Icons.Filled.Star else Icons.Outlined.StarBorder,
+                        stringResource(R.string.set_main_photo),
+                        Modifier.clip(CircleShape).clickable(onClick = onSetMain)
+                            .padding(8.dp).size(24.dp),
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Icon(
+                        Icons.Filled.Delete,
+                        stringResource(R.string.remove_from_album),
+                        Modifier.clip(CircleShape).clickable{ showDeleteConfirm = true }
+                            .padding(8.dp).size(24.dp),
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Icon(
+                        Icons.Filled.Share,
+                        stringResource(R.string.share_album_item),
+                        Modifier.clip(CircleShape).clickable(onClick = onShare)
+                            .padding(8.dp).size(24.dp),
                     )
                 }
-            }
-
-            IconButton(onClick = onSetMain) {
-                Icon(
-                    if (isMain) Icons.Filled.Star else Icons.Outlined.StarBorder,
-                    contentDescription = stringResource(R.string.set_main_photo)
-                )
-            }
-            IconButton(onClick = onRemove) {
-                Icon(
-                    Icons.Filled.Delete,
-                    contentDescription = stringResource(R.string.remove_from_album)
-                )
-            }
-            IconButton(onClick = onShare) {
-                Icon(
-                    Icons.Filled.Share,
-                    contentDescription = stringResource(R.string.share_album_item)
-                )
             }
         }
     }
 
-    if (showEditDialog) {
-        var text by remember(albumItem.description) {
-            mutableStateOf(albumItem.description)
-        }
+    if (showEdit) {
+        var text by rememberSaveable(albumItem.description) { mutableStateOf(albumItem.description) }
         AlertDialog(
-            onDismissRequest = { showEditDialog = false },
+            onDismissRequest = { showEdit = false },
             title = { Text(stringResource(R.string.photo_caption_dialog_title)) },
             text = {
                 OutlinedTextField(
-                    value = text,
-                    onValueChange = { text = it },
+                    value = text, onValueChange = { text = it },
                     label = { Text(stringResource(R.string.photo_caption_label)) },
-                    modifier = Modifier.fillMaxWidth(),
-                    maxLines = 4
+                    modifier = Modifier.fillMaxWidth(), maxLines = 4,
                 )
             },
             confirmButton = {
                 TextButton(onClick = {
-                    onDescriptionChange(text.trim())
-                    showEditDialog = false
+                    onDescriptionChange(text.trim()); showEdit = false
                 }) { Text(stringResource(R.string.save)) }
             },
             dismissButton = {
-                TextButton(onClick = { showEditDialog = false }) {
+                TextButton(onClick = { showEdit = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            },
+        )
+    }
+
+    if (showDeleteConfirm) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirm = false },
+            title = { Text(stringResource(R.string.photo_remove_title)) },
+            text = { Text(stringResource(R.string.photo_remove_message)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    onRemove()
+                    showDeleteConfirm = false
+                }) {
+                    Text(stringResource(R.string.delete))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteConfirm = false }) {
                     Text(stringResource(R.string.cancel))
                 }
             }

@@ -16,18 +16,24 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -41,7 +47,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.example.photoapp.R
 import com.example.photoapp.model.photo.Photo
-import com.example.photoapp.ui.viewer.PhotoViewerDialog
 import com.example.photoapp.vm.PhotoViewModel
 import java.io.File
 
@@ -60,12 +65,12 @@ fun AllPhotoScreen(
     }
 
     var viewerIndex by rememberSaveable { mutableStateOf<Int?>(null) }
+    var photoToDelete by remember { mutableStateOf<Photo?>(null) }
+    val gridState = rememberLazyGridState()
 
     fun onAddPhoto() = pickPhotosLauncher.launch(
         PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
     )
-
-    fun onDelete(photo: Photo) = viewModel.deletePhoto(photo)
 
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 110.dp),
@@ -73,6 +78,7 @@ fun AllPhotoScreen(
         contentPadding = PaddingValues(8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
+        state = gridState,
     ) {
         item(key = "add_button") {
             AddPhotoCell(onClick = ::onAddPhoto)
@@ -81,7 +87,7 @@ fun AllPhotoScreen(
             PhotoCell(
                 photo = photo,
                 onClick = { viewerIndex = index },
-                onDelete = { onDelete(photo) },
+                onDelete = { photoToDelete = photo },
             )
         }
     }
@@ -90,12 +96,13 @@ fun AllPhotoScreen(
         PhotoViewerDialog(
             photos = photos,
             initialIndex = start,
-            onDismiss = { viewerIndex = null },
-            topBarActions = { _, photo ->
-                IconButton(onClick = {
-                    viewModel.deletePhoto(photo)
-                    viewerIndex = null
-                }) {
+            onDismiss = {
+                    lastIndex ->
+                viewerIndex = null
+                gridState.requestScrollToItem(lastIndex + 1)
+            },
+            topBarActions = { photo ->
+                IconButton(onClick = { photoToDelete = photo }) {
                     Icon(
                         Icons.Filled.Delete,
                         contentDescription = stringResource(R.string.delete_photo),
@@ -103,7 +110,54 @@ fun AllPhotoScreen(
                     )
                 }
             },
+            overlayContent = {
+                photoToDelete?.let { photo ->
+                    AlertDialog(
+                        onDismissRequest = { photoToDelete = null },
+                        title = { Text(stringResource(R.string.photo_delete_title)) },
+                        text = { Text(stringResource(R.string.photo_delete_message)) },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                if (photos.size <= 1) viewerIndex = null
+                                if (viewerIndex == photos.lastIndex) viewerIndex = viewerIndex!! - 1
+                                viewModel.deletePhoto(photo)
+                                photoToDelete = null
+                            }) {
+                                Text(stringResource(R.string.delete))
+                            }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { photoToDelete = null }) {
+                                Text(stringResource(R.string.cancel))
+                            }
+                        }
+                    )
+                }
+            },
         )
+    }
+
+    if (viewerIndex == null) {
+        photoToDelete?.let { photo ->
+            AlertDialog(
+                onDismissRequest = { photoToDelete = null },
+                title = { Text(stringResource(R.string.photo_delete_title)) },
+                text = { Text(stringResource(R.string.photo_delete_message)) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        viewModel.deletePhoto(photo)
+                        photoToDelete = null
+                    }) {
+                        Text(stringResource(R.string.delete))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { photoToDelete = null }) {
+                        Text(stringResource(R.string.cancel))
+                    }
+                }
+            )
+        }
     }
 }
 
