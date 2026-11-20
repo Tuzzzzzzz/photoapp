@@ -1,6 +1,5 @@
 package com.example.photoapp.ui.album
 
-import android.annotation.SuppressLint
 import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.scaleIn
@@ -33,8 +32,32 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.photoapp.ui.allphoto.PhotoViewerDialog
 import com.example.photoapp.vm.AlbumDetailViewModel
 import com.example.photoapp.R
+import com.example.photoapp.model.photo.Photo
 import java.io.File
 import com.example.photoapp.ui.common.isScrollingUp
+
+
+@Composable
+private fun DeletePhotoDialog(
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.photo_remove_title)) },
+        text = { Text(stringResource(R.string.photo_remove_message)) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(stringResource(R.string.delete))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.cancel))
+            }
+        }
+    )
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -52,6 +75,8 @@ fun AlbumDetailScreen(
 
     val listState = rememberLazyListState()
     val isScrollingUp = listState.isScrollingUp()
+
+    var photoToDelete by remember { mutableStateOf<Photo?>(null) }
 
     val onSetMain: (Long, Long) -> Unit = { photoId, mainPhotoId ->
         viewModel.setMainPhoto(if (mainPhotoId == photoId) -1L else photoId)
@@ -199,11 +224,7 @@ fun AlbumDetailScreen(
                             tint = Color.White,
                         )
                     }
-                    IconButton(onClick = {
-                        if (photos.size <= 1) viewerIndex = null
-                        if (viewerIndex == photos.lastIndex) viewerIndex = viewerIndex!! - 1
-                        viewModel.removePhotoFromAlbum(photo.id)
-                    }) {
+                    IconButton(onClick = { photoToDelete = photo }) {
                         Icon(
                             Icons.Filled.Delete,
                             contentDescription = stringResource(R.string.remove_from_album),
@@ -227,9 +248,38 @@ fun AlbumDetailScreen(
                         }
                     }
                 },
+                overlayContent = {
+                    photoToDelete?.let { photo ->
+                        DeletePhotoDialog(
+                            onDismiss = { photoToDelete = null },
+                            onConfirm = {
+                                val wasLast = photos.size <= 1
+                                val deletedIndex = photos.indexOfFirst { it.id == photo.id }
+                                viewModel.removePhotoFromAlbum(photo.id)
+                                photoToDelete = null
+                                when {
+                                    wasLast -> viewerIndex = null
+                                    deletedIndex == photos.lastIndex -> viewerIndex = photos.lastIndex - 1
+                                }
+                            },
+                        )
+                    }
+                },
             )
         } else {
             viewerIndex = null
+        }
+    }
+
+    if (viewerIndex == null) {
+        photoToDelete?.let { photo ->
+            DeletePhotoDialog(
+                onDismiss = { photoToDelete = null },
+                onConfirm = {
+                    viewModel.removePhotoFromAlbum(photo.id)
+                    photoToDelete = null
+                },
+            )
         }
     }
 

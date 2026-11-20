@@ -30,7 +30,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,6 +48,29 @@ import com.example.photoapp.R
 import com.example.photoapp.model.photo.Photo
 import com.example.photoapp.vm.PhotoViewModel
 import java.io.File
+
+
+@Composable
+private fun DeletePhotoDialog(
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.photo_delete_title)) },
+        text = { Text(stringResource(R.string.photo_delete_message)) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(stringResource(R.string.delete))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.cancel))
+            }
+        }
+    )
+}
 
 @Composable
 fun AllPhotoScreen(
@@ -112,25 +134,18 @@ fun AllPhotoScreen(
             },
             overlayContent = {
                 photoToDelete?.let { photo ->
-                    AlertDialog(
-                        onDismissRequest = { photoToDelete = null },
-                        title = { Text(stringResource(R.string.photo_delete_title)) },
-                        text = { Text(stringResource(R.string.photo_delete_message)) },
-                        confirmButton = {
-                            TextButton(onClick = {
-                                if (photos.size <= 1) viewerIndex = null
-                                if (viewerIndex == photos.lastIndex) viewerIndex = viewerIndex!! - 1
-                                viewModel.deletePhoto(photo)
-                                photoToDelete = null
-                            }) {
-                                Text(stringResource(R.string.delete))
+                    DeletePhotoDialog(
+                        onDismiss = { photoToDelete = null },
+                        onConfirm = {
+                            val wasLast = photos.size <= 1
+                            val deletedIndex = photos.indexOfFirst { it.id == photo.id }
+                            viewModel.deletePhoto(photo)
+                            photoToDelete = null
+                            when {
+                                wasLast -> viewerIndex = null
+                                deletedIndex == photos.lastIndex -> viewerIndex = photos.lastIndex - 1
                             }
                         },
-                        dismissButton = {
-                            TextButton(onClick = { photoToDelete = null }) {
-                                Text(stringResource(R.string.cancel))
-                            }
-                        }
                     )
                 }
             },
@@ -139,23 +154,12 @@ fun AllPhotoScreen(
 
     if (viewerIndex == null) {
         photoToDelete?.let { photo ->
-            AlertDialog(
-                onDismissRequest = { photoToDelete = null },
-                title = { Text(stringResource(R.string.photo_delete_title)) },
-                text = { Text(stringResource(R.string.photo_delete_message)) },
-                confirmButton = {
-                    TextButton(onClick = {
-                        viewModel.deletePhoto(photo)
-                        photoToDelete = null
-                    }) {
-                        Text(stringResource(R.string.delete))
-                    }
+            DeletePhotoDialog(
+                onDismiss = { photoToDelete = null },
+                onConfirm = {
+                    viewModel.deletePhoto(photo)
+                    photoToDelete = null
                 },
-                dismissButton = {
-                    TextButton(onClick = { photoToDelete = null }) {
-                        Text(stringResource(R.string.cancel))
-                    }
-                }
             )
         }
     }
