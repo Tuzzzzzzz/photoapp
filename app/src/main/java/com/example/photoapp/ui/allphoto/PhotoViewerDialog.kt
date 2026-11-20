@@ -3,7 +3,6 @@ package com.example.photoapp.ui.allphoto
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,13 +27,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.size.Size
 import com.example.photoapp.R
 import com.example.photoapp.model.photo.Photo
+import net.engawapg.lib.zoomable.ScrollGesturePropagation
+import net.engawapg.lib.zoomable.rememberZoomState
+import net.engawapg.lib.zoomable.zoomable
 import java.io.File
 
 @Composable
@@ -71,12 +76,28 @@ fun PhotoViewerDialog(
                 state = pagerState,
                 modifier = Modifier.fillMaxSize(),
             ) { page ->
-                Box(Modifier.fillMaxSize()) {
+                val zoomState = rememberZoomState()
+
+                Box(
+                    Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
                     AsyncImage(
-                        model = File(photos[page].path),
+                        model = ImageRequest.Builder(LocalContext.current)
+                            .data(File(photos[page].path))
+                            .size(Size.ORIGINAL)
+                            .build(),
                         contentDescription = null,
                         contentScale = ContentScale.Fit,
-                        modifier = Modifier.fillMaxSize(),
+                        onSuccess = { state ->
+                            zoomState.setContentSize(state.painter.intrinsicSize)
+                        },
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .zoomable(
+                                zoomState = zoomState,
+                                scrollGesturePropagation = ScrollGesturePropagation.NotZoomed,
+                            )
                     )
                 }
             }

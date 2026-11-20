@@ -155,8 +155,7 @@ fun PhotoPickerDialog(
                             if (checked) Icons.Filled.CheckCircle
                             else Icons.Outlined.RadioButtonUnchecked,
                             contentDescription = null,
-                            tint = if (checked) MaterialTheme.colorScheme.primary
-                            else Color.White,
+                            tint = Color.White,
                         )
                     }
                 }
