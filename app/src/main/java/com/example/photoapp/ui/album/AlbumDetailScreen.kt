@@ -2,6 +2,9 @@ package com.example.photoapp.ui.album
 
 import android.annotation.SuppressLint
 import android.content.Intent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -31,6 +34,7 @@ import com.example.photoapp.ui.allphoto.PhotoViewerDialog
 import com.example.photoapp.vm.AlbumDetailViewModel
 import com.example.photoapp.R
 import java.io.File
+import com.example.photoapp.ui.common.isScrollingUp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -47,6 +51,7 @@ fun AlbumDetailScreen(
     var showFullDescription by rememberSaveable { mutableStateOf<String?>(null) }
 
     val listState = rememberLazyListState()
+    val isScrollingUp = listState.isScrollingUp()
 
     val onSetMain: (Long, Long) -> Unit = { photoId, mainPhotoId ->
         viewModel.setMainPhoto(if (mainPhotoId == photoId) -1L else photoId)
@@ -85,7 +90,8 @@ fun AlbumDetailScreen(
                                 contentDescription = stringResource(R.string.back)
                             )
                         }
-                    }
+                    },
+                    windowInsets = WindowInsets(0, 0, 0, 0)
                 )
             }
         ) { padding ->
@@ -107,12 +113,19 @@ fun AlbumDetailScreen(
                             contentDescription = stringResource(R.string.back)
                         )
                     }
-                }
+                },
+                windowInsets = WindowInsets(0, 0, 0, 0)
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = { showPicker = true }) {
-                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add_photo))
+            AnimatedVisibility(
+                visible = isScrollingUp,
+                enter = scaleIn(),
+                exit = scaleOut()
+            ) {
+                FloatingActionButton(onClick = { showPicker = true }) {
+                    Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add_album))
+                }
             }
         }
     ) { padding ->
@@ -122,10 +135,15 @@ fun AlbumDetailScreen(
             }
         } else {
             LazyColumn(
-                state = listState,
                 modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                contentPadding = PaddingValues(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = 16.dp,
+                    bottom = 96.dp
+                ),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                state = listState,
             ) {
                 itemsIndexed(items, key = { _, entry -> entry.photo.id }) { index, entry ->
                     PhotoRow(

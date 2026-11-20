@@ -1,12 +1,17 @@
 package com.example.photoapp.ui.album
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.AlertDialog
@@ -29,8 +34,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.photoapp.R
 import com.example.photoapp.model.album.Album
+import com.example.photoapp.ui.common.isScrollingUp
 import com.example.photoapp.vm.AlbumsListViewModel
-
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -41,13 +46,25 @@ fun AlbumsScreen(viewModel: AlbumsListViewModel, onAlbumClick: (Album) -> Unit =
     var albumToEdit by rememberSaveable { mutableStateOf<Album?>(null) }
     var albumToDelete by rememberSaveable { mutableStateOf<Album?>(null) }
 
+    val listState = rememberLazyListState()
+    val isScrollingUp = listState.isScrollingUp()
+
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text(stringResource(R.string.albums_title)) })
+            TopAppBar(
+                title = { Text(stringResource(R.string.albums_title)) },
+                windowInsets = WindowInsets(0, 0, 0, 0)
+            )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = { showAddDialog = true }) {
-                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add_album))
+            AnimatedVisibility(
+                visible = isScrollingUp,
+                enter = scaleIn(),
+                exit = scaleOut()
+            ) {
+                FloatingActionButton(onClick = { showAddDialog = true }) {
+                    Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add_album))
+                }
             }
         }
     ) { innerPadding ->
@@ -60,8 +77,14 @@ fun AlbumsScreen(viewModel: AlbumsListViewModel, onAlbumClick: (Album) -> Unit =
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                contentPadding = PaddingValues(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = 16.dp,
+                    bottom = 96.dp
+                ),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                state = listState
             ) {
                 items(albums, key = { it.album.id }) { album ->
                     AlbumRow(
