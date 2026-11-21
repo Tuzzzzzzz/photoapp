@@ -26,20 +26,16 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
-import coil3.size.Size
+import coil3.imageLoader
 import com.example.photoapp.R
 import com.example.photoapp.model.photo.Photo
-import net.engawapg.lib.zoomable.ScrollGesturePropagation
-import net.engawapg.lib.zoomable.rememberZoomState
-import net.engawapg.lib.zoomable.zoomable
+import me.saket.telephoto.zoomable.coil3.ZoomableAsyncImage
 import java.io.File
 
 @Composable
@@ -52,12 +48,30 @@ fun PhotoViewerDialog(
 ) {
     if (photos.isEmpty()) return
 
-    var currentPage by rememberSaveable { mutableIntStateOf(initialIndex) }
+    val context = LocalContext.current
+    val imageLoader = context.imageLoader
+    val displayMetrics = context.resources.displayMetrics
+    val screenWidth = displayMetrics.widthPixels
+    val screenHeight = displayMetrics.heightPixels
+
+    var currentPage by rememberSaveable { mutableIntStateOf(initialIndex.coerceIn(0, photos.lastIndex)) }
 
     val pagerState = rememberPagerState(
-        initialPage = initialIndex.coerceIn(0, photos.lastIndex),
+        initialPage = currentPage,
         pageCount = { photos.size }
     )
+
+    LaunchedEffect(currentPage) {
+        listOf(currentPage - 1, currentPage + 1).forEach { index ->
+            if (index in photos.indices) {
+                val prefetchRequest = ImageRequest.Builder(context)
+                    .data(File(photos[index].path))
+                    .size(screenWidth, screenHeight)
+                    .build()
+                imageLoader.enqueue(prefetchRequest)
+            }
+        }
+    }
 
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.currentPage }.collect { currentPage = it }
@@ -76,30 +90,13 @@ fun PhotoViewerDialog(
                 state = pagerState,
                 modifier = Modifier.fillMaxSize(),
             ) { page ->
-                val zoomState = rememberZoomState()
+                val photo = photos[page]
 
-                Box(
-                    Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    AsyncImage(
-                        model = ImageRequest.Builder(LocalContext.current)
-                            .data(File(photos[page].path))
-                            .size(Size.ORIGINAL)
-                            .build(),
-                        contentDescription = null,
-                        contentScale = ContentScale.Fit,
-                        onSuccess = { state ->
-                            zoomState.setContentSize(state.painter.intrinsicSize)
-                        },
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .zoomable(
-                                zoomState = zoomState,
-                                scrollGesturePropagation = ScrollGesturePropagation.NotZoomed,
-                            )
-                    )
-                }
+                ZoomableAsyncImage(
+                    model = File(photo.path),
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize()
+                )
             }
 
             Row(
@@ -118,7 +115,7 @@ fun PhotoViewerDialog(
                     modifier = Modifier.padding(start = 8.dp),
                 )
                 Spacer(Modifier.weight(1f))
-                topBarActions( photos[safePage])
+                topBarActions(photos[safePage])
                 IconButton(onClick = { onDismiss(pagerState.currentPage) }) {
                     Icon(
                         Icons.Filled.Close,

@@ -49,6 +49,7 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("net.engawapg.lib:zoomable:2.16.0")
+    implementation("me.saket.telephoto:zoomable-image-coil3:0.19.0")
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
