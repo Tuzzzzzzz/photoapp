@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -47,7 +48,9 @@ import coil3.compose.AsyncImage
 import com.example.photoapp.R
 import com.example.photoapp.model.photo.Photo
 import com.example.photoapp.vm.PhotoViewModel
-import java.io.File
+import androidx.compose.ui.platform.LocalContext
+import coil3.request.ImageRequest
+import coil3.request.crossfade
 
 
 @Composable
@@ -105,7 +108,11 @@ fun AllPhotoScreen(
         item(key = "add_button") {
             AddPhotoCell(onClick = ::onAddPhoto)
         }
-        itemsIndexed(photos, key = { _, photo -> photo.id }) { index, photo ->
+        itemsIndexed(
+            photos,
+            key = { _, photo -> photo.id },
+            contentType = { _, _ -> "all_photo_item" }
+        ) { index, photo ->
             PhotoCell(
                 photo = photo,
                 onClick = { viewerIndex = index },
@@ -190,6 +197,15 @@ private fun PhotoCell(
     onClick: () -> Unit,
     onDelete: () -> Unit,
 ) {
+    val context = LocalContext.current
+    val imageRequest = remember(photo.path) {
+        ImageRequest.Builder(context)
+            .data(photo.path)
+            .size(256)
+            .crossfade(false)
+            .build()
+    }
+
     Box(
         Modifier
             .aspectRatio(1f)
@@ -197,11 +213,13 @@ private fun PhotoCell(
             .clickable(onClick = onClick)
     ) {
         AsyncImage(
-            model = File(photo.path),
+            model = imageRequest,
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize(),
+            placeholder = ColorPainter(Color.LightGray),
         )
+
         IconButton(
             onClick = onDelete,
             modifier = Modifier
