@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.map
 
 private val Context.dataStore by preferencesDataStore("settings")
 
-enum class ThemeMode { SYSTEM, LIGHT, DARK }
+enum class ThemeMode { SYSTEM, LIGHT, DARK, AMBIENT }
 
 class SettingsRepository(private val context: Context) {
 
@@ -20,6 +20,7 @@ class SettingsRepository(private val context: Context) {
         when (prefs[themeKey]) {
             "LIGHT" -> ThemeMode.LIGHT
             "DARK" -> ThemeMode.DARK
+            "AMBIENT" -> ThemeMode.AMBIENT
             else -> ThemeMode.SYSTEM
         }
     }

@@ -30,6 +30,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.photoapp.service.AmbientLightService
 import com.example.photoapp.settings.SettingsRepository
 import com.example.photoapp.settings.ThemeMode
 import com.example.photoapp.ui.album.AlbumDetailScreen
@@ -50,9 +51,18 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContent {
             val repo = remember { SettingsRepository(applicationContext) }
+            val ambientLightService = remember { AmbientLightService(applicationContext) }
             val themeMode by repo.themeMode.collectAsStateWithLifecycle(initialValue = ThemeMode.SYSTEM)
+            val ambientDarkTheme = if (themeMode == ThemeMode.AMBIENT) {
+                val isDarkTheme by ambientLightService.isDarkTheme.collectAsStateWithLifecycle(
+                    initialValue = null,
+                )
+                isDarkTheme
+            } else {
+                null
+            }
 
-            PhotoappTheme(themeMode = themeMode) {
+            PhotoappTheme(themeMode = themeMode, ambientDarkTheme = ambientDarkTheme) {
                 MainScreen()
             }
         }

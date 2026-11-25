@@ -31,6 +31,7 @@ private val LightColors = lightColorScheme(
 @Composable
 fun PhotoappTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
+    ambientDarkTheme: Boolean? = null,
     dynamicColor: Boolean = true,
     content: @Composable () -> Unit,
 ) {
@@ -38,6 +39,7 @@ fun PhotoappTheme(
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
+        ThemeMode.AMBIENT -> ambientDarkTheme ?: isSystemInDarkTheme()
     }
 
     val colorScheme = when {
